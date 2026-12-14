@@ -1,0 +1,176 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+sourceSets.main.resources {
+    srcDir('src/generated/resources')
+    exclude("src/generated/**/.cache")
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+sourceSets {
+    test {
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+}
+
+/**
+ * Dedicated-server safety audit: nothing a server loads may reference client-only code.
+ *
+ * <p>Any path with a {@code client} package segment is client-only and may only be reached from
+ * the guarded branch of the mod constructor. The mod class is the single file allowed to name
+ * those classes.</p>
+ */
+tasks.register('auditServerSafety') {
+    group = 'verification'
+    description = 'Fails when server-loaded code can reach a client-only class.'
+    def javaRoot = layout.projectDirectory.dir('src/main/java')
+    def mixinConfig = layout.projectDirectory.file('src/main/resources/armorcurve.mixins.json')
+    def reportFile = layout.buildDirectory.file('reports/server-safety.txt')
+    inputs.dir(javaRoot)
+    inputs.file(mixinConfig)
+    outputs.file(reportFile)
+
+    doLast {
+        def markers = [
+                'net.minecraft.client.',
+                'com.mojang.blaze3d.',
+                'com.mirrorrpg.armorcurve.client.'
+        ]
+        def guardedClientBlock = ~/(?s)if\s*\(\s*FMLEnvironment\.getDist\(\)\.isClient\(\)\s*\)\s*\{.*?\n        \}/
+        def clientImport = ~/(?m)^import\s+com\.mirrorrpg\.armorcurve\.client\.[\w.]+;[ \t]*\r?\n/
+        def violations = []
+        def scanned = 0
+
+        javaRoot.asFile.eachFileRecurse { file ->
+            if (!file.name.endsWith('.java')) {
+                return
+            }
+            def relative = javaRoot.asFile.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+            if (relative.contains('/client/')) {
+                return
+            }
+            scanned++
+            def text = file.getText('UTF-8')
+            if (relative.endsWith('ArmorCurve.java')) {
+                text = text.replaceAll(clientImport, '')
+                text = text.replaceAll(guardedClientBlock, '')
+            }
+            text.readLines().eachWithIndex { line, index ->
+                def trimmed = line.trim()
+                if (trimmed.startsWith('*') || trimmed.startsWith('/*') || trimmed.startsWith('//')) {
+                    return
+                }
+                markers.each { marker ->
+                    if (line.contains(marker)) {
+                        violations << "${relative}:${index + 1}: ${trimmed}"
+                    }
+                }
+            }
+        }
+
+        def mixins = new groovy.json.JsonSlurper().parse(mixinConfig.asFile)
+        ['client'].each { key ->
+            if (mixins[key]) {
+                violations << "armorcurve.mixins.json: '${key}' targets server-side classes: ${mixins[key]}"
+            }
+        }
+
+        def report = reportFile.get().asFile
+        report.parentFile.mkdirs()
+        if (!violations.isEmpty()) {
+            report.text = "FAILED\n" + violations.join('\n') + '\n'
+            throw new GradleException('Dedicated-server safety audit failed:\n' + violations.join('\n'))
+        }
+        report.text = "OK: ${scanned} server-loaded source files and the mixin config reference no client-only class.\n"
+        logger.lifecycle(report.text.trim())
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'auditServerSafety'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

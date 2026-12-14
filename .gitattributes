@@ -1,0 +1,21 @@
+# Disable autocrlf on generated files, they always generate with LF
+# Add any extra files or paths here to make git stop saying they
+# are changed when only line endings change.
+src/generated/**/.cache/* text eol=lf
+src/generated/**/*.json text eol=lf
+
+# Line endings: repositories checked out with core.autocrlf=true (Windows default)
+# must still produce a POSIX gradlew and LF text sources.
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.java text eol=lf
+*.gradle text eol=lf
+*.properties text eol=lf
+
+# Binary artifacts: never convert, never diff.
+*.nbt binary
+*.png binary
+*.xlsx binary
+*.jar binary

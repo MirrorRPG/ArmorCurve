@@ -1,0 +1,53 @@
+Copyright (c) Alexandr Mitin (Alexandr153) — Armor Curve
+
+This mod is derived from the armor damage math of the Mirror RPG project
+(repository `MirrorRPG/MyRPGminecraft`), authored by Alexandr Mitin
+(Alexandr153). The upstream project does not grant an open-source license: its
+`gradle.properties` records `mod_license=All Rights Reserved`, and no license
+file accompanies its source.
+
+Therefore this work is distributed under the same terms:
+
+ALL RIGHTS RESERVED.
+
+Permission is granted ONLY to:
+  1. the rights holder to publish, distribute and sublicense the compiled mod
+     (e.g. on CurseForge or Modrinth);
+  2. any person to download and run the published compiled mod, unmodified or
+     with private configuration changes, in their own game sessions;
+  3. any person to read the source for reference, provided no republication of
+     the source or compiled artifacts is made without written permission from
+     the rights holder.
+
+No other rights are granted. Redistribution of the source tree, of derivative
+source trees, or of compiled jars by third parties — including self-built
+repackaging for public distribution — requires prior written permission from
+the copyright holder.
+
+==============================================================================
+
+The build setup files derived from the NeoForged "MDK" template
+(`build.gradle`, `settings.gradle`, `gradle.properties` skeleton,
+`gradle/wrapper/*`, `gradlew`, `gradlew.bat`, `.gitattributes`, and the
+`neoforge.mods.toml` template structure) remain under their original MIT
+license, Copyright (c) 2023 NeoForged project, as supplied by
+github.com/NeoForged/MDK and recorded in the upstream repository's
+TEMPLATE_LICENSE.txt.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,33 @@
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+iconFile="icon.png"
+authors="Alexandr153, MirrorRPG"
+description='''
+Armor Curve makes armor above the vanilla ceiling matter.
+
+Vanilla clamps armor damage reduction at 20 points: a full set and a hundred points
+of armor reduce damage by the same amount. Armor Curve replaces that clamp with a
+single curve over the whole range, configurable from the config file, with a live
+preview of the resulting damage reduction in game.
+'''
+
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="[${neo_version},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"

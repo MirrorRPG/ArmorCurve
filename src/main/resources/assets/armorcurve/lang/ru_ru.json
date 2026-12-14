@@ -1,0 +1,22 @@
+{
+  "key.category.armorcurve.armorcurve": "Armor Curve",
+  "key.armorcurve.open": "Открыть график брони",
+
+  "gui.armorcurve.title": "Снижение урона бронёй",
+  "gui.armorcurve.status.active": "Активно — сервер применяет эту кривую",
+  "gui.armorcurve.status.disabled": "Выключено — сервер считает по ванили",
+  "gui.armorcurve.hint": "F8 открывает этот экран. Кривая правится в armorcurve-server.toml.",
+  "gui.armorcurve.axis_armor": "броня",
+  "gui.armorcurve.hover.armor": "броня %s  ->  %s%%",
+  "gui.armorcurve.hover.gain": "+%s%% за единицу здесь",
+  "gui.armorcurve.hover.vanilla": "ваниль: %s%%",
+
+  "armorcurve.configuration.curve": "Кривая брони",
+  "armorcurve.configuration.curve.enabled": "Включено",
+  "armorcurve.configuration.curve.preset": "Пресет",
+  "armorcurve.configuration.curve.maxArmor": "Потолок атрибута брони",
+  "armorcurve.configuration.curve.knee": "Колено",
+  "armorcurve.configuration.curve.drAtKnee": "Снижение на колене",
+  "armorcurve.configuration.curve.asymptote": "Асимптота",
+  "armorcurve.configuration.curve.softness": "Мягкость"
+}

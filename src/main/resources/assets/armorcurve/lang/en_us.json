@@ -1,0 +1,22 @@
+{
+  "key.category.armorcurve.armorcurve": "Armor Curve",
+  "key.armorcurve.open": "Open armor curve preview",
+
+  "gui.armorcurve.title": "Armor damage reduction",
+  "gui.armorcurve.status.active": "Active - the server applies this curve",
+  "gui.armorcurve.status.disabled": "Disabled - the server uses vanilla math",
+  "gui.armorcurve.hint": "F8 opens this screen. Edit armorcurve-server.toml to change the curve.",
+  "gui.armorcurve.axis_armor": "armor",
+  "gui.armorcurve.hover.armor": "armor %s  ->  %s%%",
+  "gui.armorcurve.hover.gain": "+%s%% per point here",
+  "gui.armorcurve.hover.vanilla": "vanilla: %s%%",
+
+  "armorcurve.configuration.curve": "Armor curve",
+  "armorcurve.configuration.curve.enabled": "Enabled",
+  "armorcurve.configuration.curve.preset": "Preset",
+  "armorcurve.configuration.curve.maxArmor": "Armor attribute ceiling",
+  "armorcurve.configuration.curve.knee": "Knee",
+  "armorcurve.configuration.curve.drAtKnee": "Reduction at knee",
+  "armorcurve.configuration.curve.asymptote": "Asymptote",
+  "armorcurve.configuration.curve.softness": "Softness"
+}
