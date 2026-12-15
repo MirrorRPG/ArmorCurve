@@ -83,6 +83,19 @@ public final class ArmorCurveConfig {
 
     private ArmorCurveConfig() {}
 
+    /** Numbers the VANILLA preset stands for; also the values the editor shows for it. */
+    public static final double VANILLA_KNEE = 20.0;
+    public static final double VANILLA_DR_AT_KNEE = 0.80;
+    /** Numbers the RPG preset stands for; also the values the editor shows for it. */
+    public static final double RPG_KNEE = 30.0;
+    public static final double RPG_DR_AT_KNEE = 0.80;
+    public static final double RPG_ASYMPTOTE = 0.95;
+
+    /** True once the config file has been loaded (false on the main menu before a world starts). */
+    public static boolean isLoaded() {
+        return SPEC.isLoaded();
+    }
+
     public static boolean enabled() {
         return SPEC.isLoaded() && ENABLED.get();
     }
@@ -95,14 +108,58 @@ public final class ArmorCurveConfig {
         return SPEC.isLoaded() ? MAX_ARMOR.get() : 30.0;
     }
 
+    public static double knee() {
+        return SPEC.isLoaded() ? KNEE.get() : RPG_KNEE;
+    }
+
+    public static double drAtKnee() {
+        return SPEC.isLoaded() ? DR_AT_KNEE.get() : RPG_DR_AT_KNEE;
+    }
+
+    public static double asymptote() {
+        return SPEC.isLoaded() ? ASYMPTOTE.get() : RPG_ASYMPTOTE;
+    }
+
+    public static double softness() {
+        return SPEC.isLoaded() ? SOFTNESS.get() : 0.0;
+    }
+
+    /**
+     * Writes the editor's values back to the config file and saves it.
+     *
+     * <p>Only meaningful while a singleplayer world owns the config; in multiplayer the synced
+     * copy is read-only. The numbers are clamped to the spec's own limits so a bad caller cannot
+     * produce a config the spec would reject on next load.</p>
+     */
+    public static void apply(boolean enabled, Preset preset, double knee, double drAtKnee,
+                             double asymptote, double softness) {
+        if (!SPEC.isLoaded()) {
+            return;
+        }
+        double safeKnee = clamp(knee, 1.0, 10_000.0);
+        double safeDr = clamp(drAtKnee, 0.0, 1.0);
+        double safeAsymptote = clamp(Math.max(asymptote, safeDr), 0.0, 0.99);
+        double safeSoftness = clamp(softness, 0.0, 10_000.0);
+
+        ENABLED.set(enabled);
+        PRESET.set(preset);
+        KNEE.set(safeKnee);
+        DR_AT_KNEE.set(safeDr);
+        ASYMPTOTE.set(safeAsymptote);
+        SOFTNESS.set(safeSoftness);
+        SPEC.save();
+    }
+
     /** The curve the server applies right now. Never null; vanilla when disabled or unloaded. */
     public static ArmorCurveMath.Curve curve() {
         if (!SPEC.isLoaded()) {
             return ArmorCurveMath.Curve.vanilla();
         }
         return switch (PRESET.get()) {
-            case VANILLA -> ArmorCurveMath.Curve.vanilla();
-            case RPG -> new ArmorCurveMath.Curve(30.0F, 0.80F, 0.95F, 0.0F);
+            case VANILLA -> new ArmorCurveMath.Curve(
+                    (float) VANILLA_KNEE, (float) VANILLA_DR_AT_KNEE, (float) VANILLA_DR_AT_KNEE, 0.0F);
+            case RPG -> new ArmorCurveMath.Curve(
+                    (float) RPG_KNEE, (float) RPG_DR_AT_KNEE, (float) RPG_ASYMPTOTE, 0.0F);
             case CUSTOM -> new ArmorCurveMath.Curve(
                     KNEE.get().floatValue(),
                     DR_AT_KNEE.get().floatValue(),
@@ -114,5 +171,9 @@ public final class ArmorCurveConfig {
     /** The curve currently in effect: vanilla whenever the master switch is off. */
     public static ArmorCurveMath.Curve activeCurve() {
         return enabled() ? curve() : ArmorCurveMath.Curve.vanilla();
+    }
+
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
     }
 }

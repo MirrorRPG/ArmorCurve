@@ -15,8 +15,11 @@ two mixins and a config file. No content, no dependencies, no worldgen.
   that is configurable from `knee` onward. Enchantment armor effectiveness (Breach and friends)
   still applies — it is carried over as a ratio instead of being reimplemented.
 - The armor attribute ceiling is raised while the mod is enabled, so values above 30 can exist.
-- A read-only preview screen (default **F8**) draws the active curve against the vanilla reference
-  and reports the reduction and the per-point gain at the hovered armor value.
+- An in-game curve editor (default **F8**, also the mod list's Config button) draws the draft
+  curve against the vanilla reference, reports the reduction and the per-point gain at the
+  hovered armor value, and edits the master switch, preset, knee, reduction at knee, asymptote
+  and softness with sliders. Changes are written to the config only when Apply is pressed; the
+  screen is read-only when a remote server owns the config.
 
 ## Curve
 
