@@ -6,3 +6,7 @@ out/
 .idea/
 .vscode/
 *.log
+
+# Store gallery art is generated but tracked for releases.
+!release/assets/out/
+!release/assets/out/*.png
