@@ -2,17 +2,15 @@ package com.mirrorrpg.armorcurve.client;
 
 import com.mirrorrpg.armorcurve.ArmorCurveMath;
 import com.mirrorrpg.armorcurve.config.ArmorCurveConfig;
+import com.mirrorrpg.armorcurve.compat.PlatformCompat;
 import com.mirrorrpg.armorcurve.network.CurveEditPayload;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permissions;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import java.util.Locale;
 import java.util.function.DoubleConsumer;
@@ -33,7 +31,7 @@ import java.util.function.DoubleFunction;
  * the server, which re-checks permission, saves the config and re-syncs it to everyone. Other
  * players see the synced curve read-only.</p>
  */
-public final class ArmorCurveScreen extends Screen {
+public abstract class ArmorCurveScreenBase extends Screen {
 
     private static final int PANEL_BG = 0xE6100E0B;
     private static final int PANEL_BORDER = 0xFF3A2F25;
@@ -76,7 +74,7 @@ public final class ArmorCurveScreen extends Screen {
     private Button doneButton;
     private Button settingsToggle;
 
-    public ArmorCurveScreen(Screen lastScreen) {
+    protected ArmorCurveScreenBase(Screen lastScreen) {
         super(Component.translatable("gui.armorcurve.title"));
         this.lastScreen = lastScreen;
         loadFromConfig();
@@ -130,18 +128,12 @@ public final class ArmorCurveScreen extends Screen {
         }
         // Remote server: mirror its rule so the controls are active only when the request will pass.
         var player = minecraft.player;
-        return player != null
-                && (player.isCreative() || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+        return PlatformCompat.mayEdit(player);
     }
 
     @Override
     public boolean isPauseScreen() {
         return true;
-    }
-
-    @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        graphics.fill(0, 0, this.width, this.height, 0x66000000);
     }
 
     @Override
@@ -160,21 +152,21 @@ public final class ArmorCurveScreen extends Screen {
         addRenderableWidget(enabledButton);
         rowY += ROW_STEP;
 
-        presetButton = CycleButton.<ArmorCurveConfig.Preset>builder(ArmorCurveScreen::presetLabel, draftPreset)
-                .withValues(ArmorCurveConfig.Preset.values())
-                .create(l.ctrlX(), rowY, l.ctrlW(), WIDGET_HEIGHT,
-                        Component.translatable("gui.armorcurve.preset"),
-                        (button, value) -> {
-                            if (!editable) {
-                                return;
-                            }
-                            draftPreset = value;
-                            if (value != ArmorCurveConfig.Preset.CUSTOM) {
-                                loadPresetNumbers(value);
-                                syncSliders();
-                            }
-                            refreshControls();
-                        });
+        presetButton = ClientCompat.createPresetButton(
+                ArmorCurveScreenBase::presetLabel, draftPreset,
+                l.ctrlX(), rowY, l.ctrlW(), WIDGET_HEIGHT,
+                Component.translatable("gui.armorcurve.preset"),
+                (button, value) -> {
+                    if (!editable) {
+                        return;
+                    }
+                    draftPreset = value;
+                    if (value != ArmorCurveConfig.Preset.CUSTOM) {
+                        loadPresetNumbers(value);
+                        syncSliders();
+                    }
+                    refreshControls();
+                });
         addRenderableWidget(presetButton);
         rowY += ROW_STEP;
 
@@ -265,7 +257,7 @@ public final class ArmorCurveScreen extends Screen {
                 enabledButton, presetButton, kneeSlider, drSlider, asymptoteSlider,
                 softnessSlider, applyButton, resetButton, doneButton}) {
             if (widget != null) {
-                widget.visible = show;
+                ClientCompat.setWidgetVisible(widget, show);
             }
         }
     }
@@ -382,7 +374,7 @@ public final class ArmorCurveScreen extends Screen {
         if (this.minecraft != null && this.minecraft.hasSingleplayerServer()) {
             ArmorCurveConfig.apply(draftEnabled, draftPreset, draftKnee, draftDrAtKnee, draftAsymptote, draftSoftness);
         } else {
-            ClientPacketDistributor.sendToServer(new CurveEditPayload(
+            ClientCompat.sendToServer(new CurveEditPayload(
                     draftEnabled, draftPreset.name(), draftKnee, draftDrAtKnee, draftAsymptote, draftSoftness));
         }
         refreshControls();
@@ -406,8 +398,7 @@ public final class ArmorCurveScreen extends Screen {
         return Component.translatable("gui.armorcurve.preset." + preset.name().toLowerCase(Locale.ROOT));
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void drawScreen(CurveGraphics graphics, int mouseX, int mouseY) {
         Layout l = layout();
         ArmorCurveMath.Curve curve = draftCurve();
 
@@ -416,7 +407,7 @@ public final class ArmorCurveScreen extends Screen {
 
         graphics.text(this.font, Component.translatable("gui.armorcurve.title").getString(),
                 l.panelX() + 12, l.panelY() + 8, TEXT_COLOR);
-        graphics.text(this.font, statusText(), l.panelX() + 12, l.panelY() + 19, statusColor());
+        graphics.text(this.font, statusText().getString(), l.panelX() + 12, l.panelY() + 19, statusColor());
 
         int plotX = l.plotX();
         int plotY = l.plotY();
@@ -436,7 +427,6 @@ public final class ArmorCurveScreen extends Screen {
             }
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, a);
     }
 
     private Component statusText() {
@@ -487,7 +477,7 @@ public final class ArmorCurveScreen extends Screen {
         return viewMax > 120.0F ? 20 : 10;
     }
 
-    private void drawGrid(GuiGraphicsExtractor graphics, int x, int y, int w, int h, float viewMax) {
+    private void drawGrid(CurveGraphics graphics, int x, int y, int w, int h, float viewMax) {
         int step = gridStep(viewMax);
         for (int armor = 0; armor <= (int) viewMax; armor += step) {
             int px = x + Math.round(armor / viewMax * w);
@@ -500,7 +490,7 @@ public final class ArmorCurveScreen extends Screen {
         }
     }
 
-    private void drawAxes(GuiGraphicsExtractor graphics, int x, int y, int w, int h, float viewMax) {
+    private void drawAxes(CurveGraphics graphics, int x, int y, int w, int h, float viewMax) {
         int step = gridStep(viewMax);
         graphics.horizontalLine(x, x + w, y + h, AXIS_COLOR);
         graphics.verticalLine(x, y, y + h, AXIS_COLOR);
@@ -513,7 +503,7 @@ public final class ArmorCurveScreen extends Screen {
                 x + w / 2 - 10, y + h + 18, MUTED_COLOR);
     }
 
-    private void drawCurve(GuiGraphicsExtractor graphics, ArmorCurveMath.Curve curve,
+    private void drawCurve(CurveGraphics graphics, ArmorCurveMath.Curve curve,
                            int x, int y, int w, int h, float viewMax, int color, int fillColor,
                            boolean withFill) {
         int bottom = y + h;
@@ -528,7 +518,7 @@ public final class ArmorCurveScreen extends Screen {
         }
     }
 
-    private void drawVanilla(GuiGraphicsExtractor graphics, int x, int y, int w, int h, float viewMax) {
+    private void drawVanilla(CurveGraphics graphics, int x, int y, int w, int h, float viewMax) {
         int bottom = y + h;
         for (int px = x; px < x + w; px += 2) {
             float armor = (px - x) / (float) w * viewMax;
@@ -538,7 +528,7 @@ public final class ArmorCurveScreen extends Screen {
         }
     }
 
-    private void drawMarkers(GuiGraphicsExtractor graphics, ArmorCurveMath.Curve curve,
+    private void drawMarkers(CurveGraphics graphics, ArmorCurveMath.Curve curve,
                              int x, int y, int w, int h, float viewMax) {
         int bottom = y + h;
         if (curve.knee() <= viewMax) {
@@ -559,7 +549,7 @@ public final class ArmorCurveScreen extends Screen {
         }
     }
 
-    private void drawHover(GuiGraphicsExtractor graphics, ArmorCurveMath.Curve curve,
+    private void drawHover(CurveGraphics graphics, ArmorCurveMath.Curve curve,
                            int x, int y, int w, int h, float viewMax, int mouseX, int bottom) {
         float armor = (mouseX - x) / (float) w * viewMax;
         float dr = ArmorCurveMath.damageReduction(curve, armor);
@@ -594,7 +584,7 @@ public final class ArmorCurveScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreenAndShow(this.lastScreen);
+        ClientCompat.setScreen(this.minecraft, this.lastScreen);
     }
 
     private Layout layout() {

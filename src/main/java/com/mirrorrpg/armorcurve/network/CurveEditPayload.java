@@ -1,14 +1,12 @@
 package com.mirrorrpg.armorcurve.network;
 
-import com.mirrorrpg.armorcurve.ArmorCurve;
+import com.mirrorrpg.armorcurve.compat.PlatformCompat;
 import com.mirrorrpg.armorcurve.config.ArmorCurveConfig;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
@@ -30,7 +28,7 @@ public record CurveEditPayload(
 ) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<CurveEditPayload> TYPE =
-            new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(ArmorCurve.MODID, "edit_curve"));
+            PlatformCompat.editCurveType();
 
     public static final StreamCodec<ByteBuf, CurveEditPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, CurveEditPayload::enabled,
@@ -68,6 +66,6 @@ public record CurveEditPayload(
 
     /** Operators (gamemaster command level) and creative players may change the server curve. */
     private static boolean mayEdit(ServerPlayer player) {
-        return player.isCreative() || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        return PlatformCompat.mayEdit(player);
     }
 }

@@ -1,7 +1,6 @@
 {
   "key.category.armorcurve.armorcurve": "Armor Curve",
   "key.armorcurve.open": "Открыть редактор кривой брони",
-
   "gui.armorcurve.title": "Снижение урона бронёй",
   "gui.armorcurve.status.active": "Активно — сервер применяет эту кривую",
   "gui.armorcurve.status.disabled": "Выключено — сервер считает по ванили",
@@ -12,7 +11,6 @@
   "gui.armorcurve.hover.armor": "броня %s  ->  %s%%",
   "gui.armorcurve.hover.gain": "+%s%% за единицу здесь",
   "gui.armorcurve.hover.vanilla": "ваниль: %s%%",
-
   "gui.armorcurve.enabled.on": "Включено: ДА",
   "gui.armorcurve.enabled.off": "Включено: НЕТ",
   "gui.armorcurve.preset": "Пресет",
@@ -29,7 +27,6 @@
   "gui.armorcurve.button.done": "Готово",
   "gui.armorcurve.button.hide_settings": "Скрыть настройки",
   "gui.armorcurve.button.show_settings": "Показать настройки",
-
   "armorcurve.configuration.curve": "Кривая брони",
   "armorcurve.configuration.curve.enabled": "Включено",
   "armorcurve.configuration.curve.preset": "Пресет",
@@ -37,5 +34,6 @@
   "armorcurve.configuration.curve.knee": "Колено",
   "armorcurve.configuration.curve.drAtKnee": "Снижение на колене",
   "armorcurve.configuration.curve.asymptote": "Асимптота",
-  "armorcurve.configuration.curve.softness": "Мягкость"
+  "armorcurve.configuration.curve.softness": "Мягкость",
+  "key.categories.armorcurve": "Armor Curve"
 }

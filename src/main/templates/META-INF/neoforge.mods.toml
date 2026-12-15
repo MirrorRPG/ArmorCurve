@@ -1,11 +1,12 @@
-license="${mod_license}"
+${mod_loader_header}license="${mod_license}"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
+logoFile="icon.png"
 iconFile="icon.png"
-authors="Alexandr153, MirrorRPG"
+authors="${mod_authors}"
 description='''
 Armor Curve makes armor above the vanilla ceiling matter.
 
@@ -16,7 +17,7 @@ preview of the resulting damage reduction in game.
 '''
 
 [[mixins]]
-config="${mod_id}.mixins.json"
+config="${mixin_config}"
 
 [[dependencies.${mod_id}]]
 modId="neoforge"

@@ -21,6 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class RangedAttributeMixin {
 
     private static final String ARMOR_ID = "attribute.name.armor";
+    /** 1.21.1 still prefixes attribute ids with "generic.". */
+    private static final String LEGACY_ARMOR_ID = "attribute.name.generic.armor";
 
     @Shadow
     @Final
@@ -51,7 +53,8 @@ public abstract class RangedAttributeMixin {
             return 0.0;
         }
         RangedAttribute self = (RangedAttribute) (Object) this;
-        if (!ARMOR_ID.equals(self.getDescriptionId())) {
+        String id = self.getDescriptionId();
+        if (!ARMOR_ID.equals(id) && !LEGACY_ARMOR_ID.equals(id)) {
             return 0.0;
         }
         return ArmorCurveConfig.maxArmor();

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.mirrorrpg.armorcurve.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CombatRulesMixin",
+    "RangedAttributeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -4,6 +4,8 @@
 
 First release.
 
+- Multi-version NeoForge builds: Minecraft 26.4, 26.3, 26.2, 26.1.2 and 1.21.1.
+
 - Replaces the vanilla armor reduction clamp with a configurable curve over the whole armor range.
 - Raises the armor attribute ceiling while enabled, so armor above 30 can exist.
 - Presets: `VANILLA`, `RPG`, `CUSTOM`. Disabled by default.

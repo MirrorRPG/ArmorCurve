@@ -1,13 +1,13 @@
 # Armor Curve
 
-Minecraft **26.3** / NeoForge **26.3.0.115** / Java 25.
+Minecraft **26.4 / 26.3 / 26.2 / 26.1.2 / 1.21.1** on NeoForge.
 
 Vanilla clamps armor damage reduction at 20 points. Past that, armor is dead weight: a full set and
 a hundred points of armor reduce the same damage by the same amount, and the armor attribute itself
 stops at 30.
 
 Armor Curve replaces the clamp with one curve over the whole range. It is a small server-side mod:
-two mixins and a config file. No content, no dependencies, no worldgen.
+two mixins and a config file. No content, no worldgen.
 
 ## What it does
 
@@ -44,17 +44,25 @@ silently rebalances an existing pack is a bug, not a feature.
 
 ## Config
 
-Server config (`ModConfig.Type.SYNCED`), synced to clients so the preview matches the server:
-the file is `armorcurve-server.toml`, and on a dedicated server it is edited server-side.
+Server config, synced to clients so the preview matches the server: the file is
+`armorcurve-server.toml`, and on a dedicated server it is edited server-side. On 26.3+ it is
+registered as `ModConfig.Type.SYNCED`; on 1.21.1/26.1.2/26.2 the equivalent synced type is
+`ModConfig.Type.SERVER`.
 
 ## Build
 
 ```bash
-./gradlew test build
+./gradlew chiseledBuild                       # build and test every node
+./gradlew :26.3-neoforge:runClient            # dev client for one node
+./gradlew :26.3-neoforge:build                # one node
+./gradlew publishAll -Ppublish.dryRun=true    # preview store uploads
 ```
 
-The build runs a dedicated-server safety audit: no server-loaded source file may reference a
-client-only class, and the mixin config may not list client targets.
+Shared sources live in `src/main/java`; version-specific shims live in `src/compat/<set>/java`.
+The build runs a dedicated-server safety audit on every node: no server-loaded source file may
+reference a client-only class, and the mixin config may not list client targets.
+
+See `release/README.md` for the store kit and publishing checklist.
 
 ## License
 
