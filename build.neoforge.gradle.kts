@@ -230,7 +230,7 @@ val cfToken = providers.environmentVariable("CURSEFORGE_TOKEN").orNull
     ?: providers.gradleProperty("curseforge_token").orNull
 val mrToken = providers.environmentVariable("MODRINTH_TOKEN").orNull
     ?: providers.gradleProperty("modrinth_token").orNull
-val releaseType = if (mcVersion == "26.4") "beta" else "release"
+val releaseType = "release"
 val publishChangelog = rootProject.file("changelog/$modVersion.md")
     .takeIf { it.isFile }?.readText()?.trim()
     ?: "Initial release for Minecraft $mcVersion on $loader."
